@@ -1,4 +1,3 @@
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -126,9 +125,9 @@ public class LivroDAO {
 
         } catch (SQLException e) {
 
-            System.out.println(
-                    "Erro ao listar livros: " +
-                            e.getMessage());
+            throw new PersistenciaException(
+                    "Não foi possível consultar os livros.",
+                    e);
         }
 
         return livros;
@@ -170,9 +169,10 @@ public class LivroDAO {
 
         } catch (SQLException e) {
 
-            System.out.println(
-                    "Erro ao buscar livro: " +
-                            e.getMessage());
+            throw new PersistenciaException(
+                "Não foi possível consultar os livros.",
+                e
+            );
         }
         return null;
     }

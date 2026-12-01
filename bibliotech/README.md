@@ -106,10 +106,24 @@ Na pasta `bibliotech`, execute:
 javac -cp "./lib/*" Conexao.java LivroDAO.java TesteConexao.java TesteLivroDAO.java
 java -cp ".:./lib/*" TesteConexao
 java -cp ".:./lib/*" TesteLivroDAO
-```### Como executar
+```
 
-Configure as variáveis de ambiente `DB_USER` e `DB_PASSWORD`, utilizadas para acessar o banco:
+## Banco de dados: como recriar
+
+A estrutura está em `banco.sql`. No Codespace, dentro da pasta `bibliotech`:
 
 ```bash
-export DB_USER="seu_usuario"
-export DB_PASSWORD="sua_senha"
+sudo service mariadb start
+sudo mariadb < banco.sql
+```
+
+O arquivo cria o banco `bibliotech` e a tabela `livros`, já com a coluna `capa`. O usuário `bibliotech` e a senha dele não estão no arquivo: crie como na Aula 42 e informe pelas variáveis `DB_USER` e `DB_PASSWORD`.
+
+## Correções da Aula 47
+
+| # | Sintoma | Causa | Onde corrigi | Como verifico |
+|---|---|---|---|---|
+| P1 | Livro lido do banco aparecia como emprestado | O construtor `id` não iniciava `disponivel` | `Livro.java` | `java -cp ".:lib/*" TesteCorrecoes` |
+| P2 | `ALTER TABLE` recusado, erro 1142 | O usuário `bibliotech` não pode mudar a estrutura | `banco.sql`, rodado como administrador | `DESCRIBE livros;` |
+| P3 | O cadastro com validação não compilava | A chamada mandava um `Livro` e o DAO recebe título, autor e ano | `TelaCadastroLivro.java` | Botão Novo Livro e `TesteCorrecoes` |
+| P4 | A busca dizia "Livro não encontrado" com o banco parado | O DAO devolvia `null` para dois motivos diferentes | `LivroDAO.java` e `TelaLivros.java` | Parar o MariaDB e buscar |

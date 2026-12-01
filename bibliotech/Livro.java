@@ -24,7 +24,6 @@ public class Livro {
         this.titulo = titulo;
         this.autor = autor;
         this.ano = ano;
-        this.disponivel = true;
     }
 
     public Livro(int id, String titulo,
@@ -34,6 +33,7 @@ public class Livro {
         this.titulo = titulo;
         this.autor = autor;
         this.ano = ano;
+        this.disponivel = true;
     }
 
     public int getId() {

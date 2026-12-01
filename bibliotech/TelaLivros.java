@@ -11,10 +11,8 @@ import java.util.List;
 public class TelaLivros extends JFrame {
 
         private final LivroDAO dao = new LivroDAO();
-
         private final DefaultTableModel modelo;
         private final JTable tabela;
-
         private final JTextField campoId = new JTextField(8);
         private final JLabel status = new JLabel("Pronto.");
         private final JTextField campoTitulo = new JTextField(18);
@@ -29,15 +27,11 @@ public class TelaLivros extends JFrame {
 
         // Fontes da interface
         private final Font fontePadrao = new Font("Segoe UI", Font.PLAIN, 15);
-
         private final Font fonteTabela = new Font("Segoe UI", Font.PLAIN, 16);
-
         private final Font fonteNegrito = new Font("Segoe UI", Font.BOLD, 14);
-
         private final Font fonteCabecalho = new Font("Segoe UI", Font.BOLD, 16);
 
         public TelaLivros() {
-
                 // Configuração das fontes padrão do Swing
                 UIManager.put("Label.font", fonteNegrito);
                 UIManager.put("Button.font", fonteNegrito);
@@ -50,10 +44,8 @@ public class TelaLivros extends JFrame {
                 setTitle("BiblioTech - Consulta de Livros");
                 setSize(1050, 550);
                 setLocationRelativeTo(null);
-
                 setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
                 setLayout(new BorderLayout(0, 0));
-
                 getContentPane().setBackground(fundo);
 
                 modelo = new DefaultTableModel(
@@ -69,7 +61,6 @@ public class TelaLivros extends JFrame {
 
                 // Configuração da tabela
                 tabela = new JTable(modelo);
-
                 tabela.setRowHeight(85);
                 tabela.setFont(fonteTabela);
                 tabela.setBackground(grafite);
@@ -289,6 +280,9 @@ public class TelaLivros extends JFrame {
                 controles.add(mostrarTodos);
                 controles.add(botaoConsultar);
                 controles.add(botaoCapa);
+                JButton botaoNovo =
+                        new JButton("Novo livro");
+                controles.add(botaoNovo);
 
                 painelSuperior.add(controles_busca);
                 painelSuperior.add(controles);
@@ -336,6 +330,10 @@ public class TelaLivros extends JFrame {
 
                 botaoCapa.addActionListener(
                                 e -> selecionarCapa());
+                
+                botaoNovo.addActionListener(
+                        e -> novoLivro()
+                );
 
                 campoTitulo.addActionListener(
                                 e -> buscarPorTitulo());
@@ -348,16 +346,34 @@ public class TelaLivros extends JFrame {
 
         private void carregarLivros() {
 
-                modelo.setRowCount(0);
+                try {
 
-                List<Livro> livros = dao.listarLivros();
+                        List<Livro> livros = dao.listarLivros();
 
-                for (Livro livro : livros) {
-                        adicionarLinha(livro);
+                        modelo.setRowCount(0);
+
+                        for (Livro livro : livros) {
+                                adicionarLinha(livro);
+                        }
+
+                        status.setText(
+                                        "Livros encontrados: " + livros.size());
+
+                } catch (PersistenciaException e) {
+
+                        status.setText(
+                                        "Erro ao consultar o banco.");
+
+                        System.err.println(e.getMessage());
+                        e.printStackTrace();
+
+                        JOptionPane.showMessageDialog(
+                                        this,
+                                        "Não foi possível carregar os livros. " +
+                                                        "Verifique a conexão com o MariaDB.",
+                                        "Erro de conexão",
+                                        JOptionPane.ERROR_MESSAGE);
                 }
-
-                status.setText(
-                                "Livros apresentados: " + livros.size());
         }
 
         private void adicionarLinha(Livro livro) {
@@ -378,24 +394,47 @@ public class TelaLivros extends JFrame {
                 int id;
 
                 try {
+
                         id = Integer.parseInt(texto);
 
                         if (id <= 0) {
-                                throw new NumberFormatException();
+                                throw new IllegalArgumentException(
+                                                "O ID deve ser positivo.");
                         }
 
-                } catch (NumberFormatException ex) {
+                } catch (NumberFormatException e) {
 
                         JOptionPane.showMessageDialog(
                                         this,
-                                        "Informe um ID inteiro positivo.",
-                                        "Entrada inválida",
-                                        JOptionPane.WARNING_MESSAGE);
+                                        "Informe um número inteiro válido.");
+
+                        return;
+
+                } catch (IllegalArgumentException e) {
+
+                        JOptionPane.showMessageDialog(
+                                        this,
+                                        e.getMessage());
 
                         return;
                 }
 
-                Livro livro = dao.buscarLivroPorId(id);
+                Livro livro;
+                try {
+                        livro = dao.buscarLivroPorId(id);
+                } catch (PersistenciaException e) {
+                        status.setText(
+                                "Erro ao consultar o banco."
+                        );
+                        JOptionPane.showMessageDialog(
+                                this,
+                                "Não foi possível buscar o livro. " +
+                                "Verifique a conexão com o MariaDB.", 
+                                "Erro de conexão",
+                                JOptionPane.ERROR_MESSAGE
+                        );
+                        return;
+                }
 
                 modelo.setRowCount(0);
 
@@ -476,12 +515,12 @@ public class TelaLivros extends JFrame {
                 seletor.setDialogTitle(
                                 "Selecione a capa do livro");
 
-                // seletor.setCurrentDirectory(new
-                // java.io.File(System.getProperty("/workspaces/2026-PS/bibliotech/imagens")));
+                seletor.setCurrentDirectory(
+                                new java.io.File("/workspaces/2026-PS/bibliotech/imagens"));
 
-                seletor.setFileFilter(
-                                new javax.swing.filechooser.FileNameExtensionFilter(
-                                                "Imagens JPG e PNG", "jpg", "jpeg", "png"));
+                // seletor.setFileFilter(
+                // new javax.swing.filechooser.FileNameExtensionFilter(
+                // "Imagens JPG e PNG", "jpg", "jpeg", "png"));
 
                 if (seletor.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
                         return;
@@ -532,6 +571,11 @@ public class TelaLivros extends JFrame {
                 }
         }
 
+        private void novoLivro() {
+                new TelaCadastroLivro(this).setVisible(true);
+                carregarLivros();
+        }
+
         public static void main(String[] args) {
 
                 SwingUtilities.invokeLater(() -> {
@@ -539,8 +583,7 @@ public class TelaLivros extends JFrame {
                 });
         }
 
-        private ImageIcon carregarMiniatura(
-                        String caminho) {
+        private ImageIcon carregarMiniatura(String caminho) {
 
                 if (caminho == null || caminho.isBlank()) {
                         return null;

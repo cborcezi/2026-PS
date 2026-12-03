@@ -127,3 +127,28 @@ O arquivo cria o banco `bibliotech` e a tabela `livros`, já com a coluna `capa`
 | P2 | `ALTER TABLE` recusado, erro 1142 | O usuário `bibliotech` não pode mudar a estrutura | `banco.sql`, rodado como administrador | `DESCRIBE livros;` |
 | P3 | O cadastro com validação não compilava | A chamada mandava um `Livro` e o DAO recebe título, autor e ano | `TelaCadastroLivro.java` | Botão Novo Livro e `TesteCorrecoes` |
 | P4 | A busca dizia "Livro não encontrado" com o banco parado | O DAO devolvia `null` para dois motivos diferentes | `LivroDAO.java` e `TelaLivros.java` | Parar o MariaDB e buscar |
+
+## Emprestimos (Aula 49)
+
+O emprestimo e a devolucao passaram a morar no banco. Um livro esta disponivel quando nao existe emprestimo dele sem data de devolucao: a disponibilidade deixou de ser um atributo e virou uma pergunta ao banco.
+
+| Camada | Arquivo | O que faz |
+|---|---|---|
+| tabela | `banco.sql` (tabela `emprestimos`) | liga um livro a um leitor, com a data da retirada, o prazo e a data da devolucao; duas chaves estrangeiras |
+| regras | `EmprestimoDAO.registrarEmprestimo()` | recusa, com o motivo: livro que nao existe, leitor que nao existe, livro ja emprestado, leitor no limite |
+| DAO | `EmprestimoDAO.java` | registra emprestimo e devolucao, responde se um livro esta disponivel, lista os emprestados agora |
+| janela | `TelaEmprestimos.java` | o balcao: emprestar, devolver e ver quem esta com cada livro |
+| teste | `TesteEmprestimos.java` | 15 verificacoes de RF03, RF04 e RF05 contra o banco |
+
+O prazo de devolucao e de 7 dias (`EmprestimoDAO.PRAZO_DIAS`).
+
+Para conferir:
+
+```
+sudo mariadb < banco.sql
+javac -cp ".:lib/*" *.java
+java -cp ".:lib/*" TesteEmprestimos
+java -cp ".:lib/*" TelaEmprestimos
+```
+
+O que ainda falta: os relatorios (quem esta atrasado, a situacao do acervo) e uma tela que junte as janelas. A `TelaBiblioteca` da Aula 40 continua no projeto, mas trabalha so na memoria.

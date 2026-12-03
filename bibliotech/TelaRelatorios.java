@@ -8,12 +8,25 @@
  */
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.DefaultTableCellRenderer;
 import java.awt.*;
 import java.util.List;
 
 public class TelaRelatorios extends JFrame {
 
     private final RelatorioDAO dao = new RelatorioDAO();
+
+    private final Color verde = new Color(0, 120, 45);
+    private final Color fundo = new Color(35, 39, 42);
+    private final Color grafite = new Color(55, 60, 65);
+    private final Color branco = new Color(255, 255, 255);
+    private final Color corCampo = new Color(75, 82, 87);
+
+    private final Font fontePadrao = new Font("Segoe UI", Font.PLAIN, 15);
+
+    private final Font fonteNegrito = new Font("Segoe UI", Font.BOLD, 14);
+
+    private final Font fonteTitulo = new Font("Segoe UI", Font.BOLD, 26);
 
     private final DefaultTableModel modelo = new DefaultTableModel() {
         @Override
@@ -22,7 +35,8 @@ public class TelaRelatorios extends JFrame {
         }
     };
 
-    private final JLabel status = new JLabel("Escolha um relatório.");
+    private final JLabel status = new JLabel(
+            "Escolha um relatório.", JLabel.CENTER);
 
     public TelaRelatorios() {
 
@@ -30,15 +44,82 @@ public class TelaRelatorios extends JFrame {
         setSize(860, 420);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setLayout(new BorderLayout(8, 8));
+        setLayout(new BorderLayout(10, 10));
 
-        add(new JScrollPane(new JTable(modelo)), BorderLayout.CENTER);
+        getContentPane().setBackground(fundo);
 
-        JPanel botoes = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        UIManager.put("Table.font", fontePadrao);
+        UIManager.put("TableHeader.font", fonteNegrito);
+
+        JTable tabela = new JTable(modelo);
+        tabela.setFont(fontePadrao);
+        tabela.setBackground(grafite);
+        tabela.setForeground(branco);
+        tabela.setGridColor(new Color(80, 85, 90));
+        tabela.setRowHeight(26);
+        tabela.setSelectionBackground(verde);
+        tabela.setSelectionForeground(branco);
+
+        tabela.getTableHeader().setFont(fonteNegrito);
+        tabela.getTableHeader().setBackground(verde);
+        tabela.getTableHeader().setForeground(branco);
+        tabela.getTableHeader().setPreferredSize(
+                new Dimension(0, 32));
+
+        DefaultTableCellRenderer centralizador = new DefaultTableCellRenderer();
+
+        centralizador.setHorizontalAlignment(
+                SwingConstants.CENTER);
+
+        tabela.setDefaultRenderer(Object.class, centralizador);
+
+        JScrollPane scroll = new JScrollPane(tabela);
+        scroll.getViewport().setBackground(grafite);
+        scroll.setBorder(
+                BorderFactory.createLineBorder(
+                        new Color(0, 90, 35)));
+
+        add(scroll, BorderLayout.CENTER);
+
+        JPanel botoes = new JPanel(
+                new FlowLayout(FlowLayout.CENTER, 10, 10));
+
+        botoes.setBackground(fundo);
+
         JButton botaoAcervo = new JButton("Acervo e situação");
+
         JButton botaoEmAberto = new JButton("Emprestados agora");
+
         JButton botaoAtrasados = new JButton("Atrasados");
+
         JButton botaoPorLeitor = new JButton("Por leitor");
+
+        JButton[] listaBotoes = {
+                botaoAcervo,
+                botaoEmAberto,
+                botaoAtrasados,
+                botaoPorLeitor
+        };
+
+        for (JButton botao : listaBotoes) {
+
+            botao.setFont(fonteNegrito);
+            botao.setBackground(verde);
+            botao.setForeground(branco);
+            botao.setFocusPainted(false);
+            botao.setOpaque(true);
+            botao.setContentAreaFilled(true);
+
+            botao.setBorder(
+                    BorderFactory.createCompoundBorder(
+                            BorderFactory.createLineBorder(
+                                    new Color(0, 90, 35)),
+                            BorderFactory.createEmptyBorder(
+                                    7, 12, 7, 12)));
+
+            botao.setCursor(
+                    new Cursor(Cursor.HAND_CURSOR));
+        }
 
         botoes.add(botaoAcervo);
         botoes.add(botaoEmAberto);
@@ -46,6 +127,15 @@ public class TelaRelatorios extends JFrame {
         botoes.add(botaoPorLeitor);
 
         add(botoes, BorderLayout.NORTH);
+
+        status.setFont(fontePadrao);
+        status.setForeground(branco);
+        status.setBackground(fundo);
+        status.setOpaque(true);
+        status.setBorder(
+                BorderFactory.createEmptyBorder(
+                        8, 10, 8, 10));
+
         add(status, BorderLayout.SOUTH);
 
         botaoAcervo.addActionListener(e -> acervo());
@@ -57,7 +147,7 @@ public class TelaRelatorios extends JFrame {
     private void acervo() {
         try {
             mostrar("Acervo e situação",
-                RelatorioDAO.COLUNAS_ACERVO, dao.acervoComSituacao());
+                    RelatorioDAO.COLUNAS_ACERVO, dao.acervoComSituacao());
         } catch (PersistenciaException e) {
             avisarBancoFora();
         }
@@ -66,7 +156,7 @@ public class TelaRelatorios extends JFrame {
     private void emAberto() {
         try {
             mostrar("Emprestados agora",
-                RelatorioDAO.COLUNAS_EM_ABERTO, dao.emprestimosEmAberto());
+                    RelatorioDAO.COLUNAS_EM_ABERTO, dao.emprestimosEmAberto());
         } catch (PersistenciaException e) {
             avisarBancoFora();
         }
@@ -75,7 +165,7 @@ public class TelaRelatorios extends JFrame {
     private void atrasados() {
         try {
             mostrar("Atrasados",
-                RelatorioDAO.COLUNAS_ATRASADOS, dao.emprestimosAtrasados());
+                    RelatorioDAO.COLUNAS_ATRASADOS, dao.emprestimosAtrasados());
         } catch (PersistenciaException e) {
             avisarBancoFora();
         }
@@ -84,7 +174,7 @@ public class TelaRelatorios extends JFrame {
     private void porLeitor() {
         try {
             mostrar("Por leitor",
-                RelatorioDAO.COLUNAS_POR_LEITOR, dao.emprestimosPorLeitor());
+                    RelatorioDAO.COLUNAS_POR_LEITOR, dao.emprestimosPorLeitor());
         } catch (PersistenciaException e) {
             avisarBancoFora();
         }
@@ -108,12 +198,11 @@ public class TelaRelatorios extends JFrame {
         status.setText("Erro ao consultar o banco.");
 
         JOptionPane.showMessageDialog(
-            this,
-            "Não foi possível falar com o banco. " +
-            "Verifique a conexão com o MariaDB.",
-            "Erro de conexão",
-            JOptionPane.ERROR_MESSAGE
-        );
+                this,
+                "Não foi possível falar com o banco. " +
+                        "Verifique a conexão com o MariaDB.",
+                "Erro de conexão",
+                JOptionPane.ERROR_MESSAGE);
     }
 
     public static void main(String[] args) {

@@ -1,12 +1,14 @@
+
 /*
  * Disciplina: 2026-PS
  * Projeto   : bibliotech
  * Arquivo   : TelaEmprestimos.java
- * Autor     : seu nome
+ * Autor     : Cauã Borcezi Ferreira
  * Descricao : a janela do balcao: emprestar e devolver (Aula 49).
  */
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.DefaultTableCellRenderer;
 import java.awt.*;
 import java.util.List;
 
@@ -14,12 +16,22 @@ public class TelaEmprestimos extends JFrame {
 
     private final EmprestimoDAO dao = new EmprestimoDAO();
 
+    private final Color verde = new Color(0, 120, 45);
+    private final Color fundo = new Color(35, 39, 42);
+    private final Color grafite = new Color(55, 60, 65);
+    private final Color branco = new Color(255, 255, 255);
+    private final Color corCampo = new Color(75, 82, 87);
+
+    private final Font fontePadrao = new Font("Segoe UI", Font.PLAIN, 15);
+
+    private final Font fonteNegrito = new Font("Segoe UI", Font.BOLD, 14);
+
     private final DefaultTableModel modelo;
 
     private final JTextField campoLivro = new JTextField(5);
     private final JTextField campoMatricula = new JTextField(10);
 
-    private final JLabel status = new JLabel("Pronto.");
+    private final JLabel status = new JLabel("Pronto.", JLabel.CENTER);
 
     public TelaEmprestimos() {
 
@@ -27,36 +39,134 @@ public class TelaEmprestimos extends JFrame {
         setSize(860, 420);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setLayout(new BorderLayout(8, 8));
+        setLayout(new BorderLayout(10, 10));
+
+        getContentPane().setBackground(fundo);
+
+        ((JPanel) getContentPane()).setBorder(
+                BorderFactory.createEmptyBorder(
+                        10, 10, 10, 10));
 
         modelo = new DefaultTableModel(
-            new Object[]{
-                "ID do livro", "Livro", "Leitor", "Matrícula",
-                "Retirada", "Devolver até"
-            }, 0
-        ) {
+                new Object[] {
+                        "ID do livro", "Livro", "Leitor", "Matrícula",
+                        "Retirada", "Devolver até"
+                }, 0) {
             @Override
             public boolean isCellEditable(int linha, int coluna) {
                 return false;
             }
         };
 
-        add(new JScrollPane(new JTable(modelo)), BorderLayout.CENTER);
+        JTable tabela = new JTable(modelo);
 
-        JPanel balcao = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        tabela.setFont(fontePadrao);
+        tabela.setBackground(grafite);
+        tabela.setForeground(branco);
+        tabela.setGridColor(new Color(80, 85, 90));
+        tabela.setRowHeight(26);
+        tabela.setSelectionBackground(verde);
+        tabela.setSelectionForeground(branco);
+
+        tabela.getTableHeader().setFont(fonteNegrito);
+        tabela.getTableHeader().setBackground(verde);
+        tabela.getTableHeader().setForeground(branco);
+        tabela.getTableHeader().setPreferredSize(
+                new Dimension(0, 32));
+
+        DefaultTableCellRenderer centralizador = new DefaultTableCellRenderer();
+
+        centralizador.setHorizontalAlignment(
+                SwingConstants.CENTER);
+
+        tabela.setDefaultRenderer(Object.class, centralizador);
+
+        JScrollPane scroll = new JScrollPane(tabela);
+        scroll.getViewport().setBackground(grafite);
+        scroll.setBorder(
+                BorderFactory.createLineBorder(
+                        new Color(0, 90, 35)));
+
+        add(scroll, BorderLayout.CENTER);
+
+        JPanel balcao = new JPanel(
+                new FlowLayout(FlowLayout.CENTER, 8, 10));
+
+        balcao.setBackground(fundo);
+
         JButton botaoEmprestar = new JButton("Emprestar");
         JButton botaoDevolver = new JButton("Devolver");
         JButton botaoAtualizar = new JButton("Atualizar");
 
-        balcao.add(new JLabel("ID do livro:"));
+        JLabel labelLivro = new JLabel("ID do livro:");
+        JLabel labelMatricula = new JLabel("Matrícula do leitor:");
+
+        JLabel[] labels = {
+                labelLivro, labelMatricula
+        };
+
+        for (JLabel label : labels) {
+            label.setFont(fonteNegrito);
+            label.setForeground(branco);
+        }
+
+        JTextField[] campos = {
+                campoLivro, campoMatricula
+        };
+
+        for (JTextField campo : campos) {
+            campo.setFont(fontePadrao);
+            campo.setHorizontalAlignment(
+                    JTextField.CENTER);
+            campo.setBackground(corCampo);
+            campo.setForeground(branco);
+            campo.setCaretColor(branco);
+        }
+
+        JButton[] botoes = {
+                botaoEmprestar,
+                botaoDevolver,
+                botaoAtualizar
+        };
+
+        for (JButton botao : botoes) {
+
+            botao.setFont(fonteNegrito);
+            botao.setBackground(verde);
+            botao.setForeground(branco);
+            botao.setFocusPainted(false);
+            botao.setOpaque(true);
+            botao.setContentAreaFilled(true);
+
+            botao.setBorder(
+                    BorderFactory.createCompoundBorder(
+                            BorderFactory.createLineBorder(
+                                    new Color(0, 90, 35)),
+                            BorderFactory.createEmptyBorder(
+                                    7, 12, 7, 12)));
+
+            botao.setCursor(
+                    new Cursor(Cursor.HAND_CURSOR));
+        }
+
+        balcao.add(labelLivro);
         balcao.add(campoLivro);
-        balcao.add(new JLabel("Matrícula do leitor:"));
+        balcao.add(labelMatricula);
         balcao.add(campoMatricula);
         balcao.add(botaoEmprestar);
         balcao.add(botaoDevolver);
         balcao.add(botaoAtualizar);
 
         add(balcao, BorderLayout.NORTH);
+
+        status.setFont(fontePadrao);
+        status.setForeground(branco);
+        status.setBackground(fundo);
+        status.setOpaque(true);
+        status.setBorder(
+                BorderFactory.createEmptyBorder(
+                        8, 10, 8, 10));
+
         add(status, BorderLayout.SOUTH);
 
         botaoEmprestar.addActionListener(e -> emprestar());
@@ -94,9 +204,8 @@ public class TelaEmprestimos extends JFrame {
         } catch (NumberFormatException e) {
 
             JOptionPane.showMessageDialog(
-                this,
-                "O ID do livro deve ser um número inteiro."
-            );
+                    this,
+                    "O ID do livro deve ser um número inteiro.");
 
             return -1;
         }
@@ -120,16 +229,14 @@ public class TelaEmprestimos extends JFrame {
 
             carregarEmprestimos();
             status.setText(
-                "Empréstimo registrado. Prazo: " +
-                EmprestimoDAO.PRAZO_DIAS + " dias."
-            );
+                    "Empréstimo registrado. Prazo: " +
+                            EmprestimoDAO.PRAZO_DIAS + " dias.");
 
         } catch (EmprestimoInvalidoException e) {
 
             JOptionPane.showMessageDialog(
-                this,
-                e.getMessage()
-            );
+                    this,
+                    e.getMessage());
 
         } catch (PersistenciaException e) {
             avisarBancoFora();
@@ -158,9 +265,8 @@ public class TelaEmprestimos extends JFrame {
             } else {
 
                 JOptionPane.showMessageDialog(
-                    this,
-                    "Este livro não está emprestado."
-                );
+                        this,
+                        "Este livro não está emprestado.");
             }
 
         } catch (PersistenciaException e) {
@@ -173,12 +279,11 @@ public class TelaEmprestimos extends JFrame {
         status.setText("Erro ao consultar o banco.");
 
         JOptionPane.showMessageDialog(
-            this,
-            "Não foi possível falar com o banco. " +
-            "Verifique a conexão com o MariaDB.",
-            "Erro de conexão",
-            JOptionPane.ERROR_MESSAGE
-        );
+                this,
+                "Não foi possível falar com o banco. " +
+                        "Verifique a conexão com o MariaDB.",
+                "Erro de conexão",
+                JOptionPane.ERROR_MESSAGE);
     }
 
     public static void main(String[] args) {

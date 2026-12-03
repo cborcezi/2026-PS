@@ -1,7 +1,5 @@
-
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
-import java.awt.GridLayout;
 import java.awt.GridBagLayout;
 import java.awt.GridBagConstraints;
 import java.awt.Insets;
@@ -17,353 +15,377 @@ import javax.swing.*;
 
 public class TelaBiblioteca extends JFrame {
 
-    private Biblioteca biblioteca;
-    private JTextField campoTitulo;
-    private JTextField campoMatricula;
-    private JTextArea areaAcervo;
+        private Biblioteca biblioteca;
+        private JTextField campoTitulo;
+        private JTextField campoMatricula;
+        private JTextArea areaAcervo;
 
-    // Cores da interface
-    private final Color verde = new Color(0, 120, 45);
-    private final Color verdeClaro = new Color(0, 150, 55);
-    private final Color fundo = new Color(35, 39, 42);
-    private final Color grafite = new Color(55, 60, 65);
-    private final Color branco = new Color(255, 255, 255);
-    private final Color corCampo = new Color(75, 82, 87);
+        // Cores da interface
+        private final Color verde = new Color(0, 120, 45);
+        private final Color verdeClaro = new Color(0, 150, 55);
+        private final Color fundo = new Color(35, 39, 42);
+        private final Color grafite = new Color(55, 60, 65);
+        private final Color branco = new Color(255, 255, 255);
+        private final Color corCampo = new Color(75, 82, 87);
 
-    // Fontes
-    private final Font fontePadrao = new Font("Segoe UI", Font.PLAIN, 15);
+        // Fontes
+        private final Font fontePadrao = new Font("Segoe UI", Font.PLAIN, 15);
+        private final Font fonteNegrito = new Font("Segoe UI", Font.BOLD, 14);
+        private final Font fonteTitulo = new Font("Segoe UI", Font.BOLD, 26);
+        private final Font fonteSubtitulo = new Font("Segoe UI", Font.PLAIN, 14);
 
-    private final Font fonteNegrito = new Font("Segoe UI", Font.BOLD, 14);
+        public TelaBiblioteca(Biblioteca biblioteca) {
 
-    private final Font fonteTitulo = new Font("Segoe UI", Font.BOLD, 26);
+                this.biblioteca = biblioteca;
 
-    private final Font fonteSubtitulo = new Font("Segoe UI", Font.PLAIN, 14);
+                // Configuração das fontes padrão
+                UIManager.put("Label.font", fonteNegrito);
+                UIManager.put("Button.font", fonteNegrito);
+                UIManager.put("TextField.font", fontePadrao);
+                UIManager.put("TextArea.font", fontePadrao);
+                UIManager.put("OptionPane.messageFont", fontePadrao);
+                UIManager.put("OptionPane.buttonFont", fonteNegrito);
 
-    public TelaBiblioteca(Biblioteca biblioteca) {
+                setTitle("BiblioTech");
+                setSize(760, 480);
+                setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+                setLocationRelativeTo(null);
+                setLayout(new BorderLayout(0, 0));
 
-        this.biblioteca = biblioteca;
+                getContentPane().setBackground(fundo);
 
-        // Configuração das fontes padrão
-        UIManager.put("OptionPane.messageFont", fontePadrao);
-        UIManager.put("OptionPane.buttonFont", fonteNegrito);
+                // Painel superior
+                JPanel painelSuperior = new JPanel();
 
-        setTitle("BiblioTech");
-        setSize(760, 480);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLocationRelativeTo(null);
-        setLayout(new BorderLayout(0, 0));
+                painelSuperior.setLayout(
+                                new BoxLayout(painelSuperior, BoxLayout.Y_AXIS));
 
-        getContentPane().setBackground(fundo);
+                painelSuperior.setBackground(fundo);
 
-        // Painel superior
-        JPanel painelSuperior = new JPanel();
+                painelSuperior.setBorder(
+                                BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
-        painelSuperior.setLayout(
-                new BoxLayout(painelSuperior, BoxLayout.Y_AXIS));
+                // Título visual centralizado
+                JLabel titulo = new JLabel("BiblioTech");
 
-        painelSuperior.setBackground(fundo);
+                titulo.setFont(fonteTitulo);
+                titulo.setForeground(branco);
+                titulo.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        painelSuperior.setBorder(
-                BorderFactory.createEmptyBorder(15, 15, 15, 15));
+                JLabel subtitulo = new JLabel(
+                                "Gerenciamento de empréstimos e acervo");
 
-        // Título visual centralizado
-        JLabel titulo = new JLabel("BiblioTech");
+                subtitulo.setFont(fonteSubtitulo);
+                subtitulo.setForeground(new Color(190, 195, 195));
+                subtitulo.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        titulo.setFont(fonteTitulo);
-        titulo.setForeground(branco);
-        titulo.setAlignmentX(Component.CENTER_ALIGNMENT);
+                painelSuperior.add(titulo);
+                painelSuperior.add(Box.createVerticalStrut(5));
+                painelSuperior.add(subtitulo);
+                painelSuperior.add(Box.createVerticalStrut(25));
 
-        JLabel subtitulo = new JLabel(
-                "Gerenciamento de empréstimos e acervo");
+                // Painel dos campos centralizados
+                JPanel campos = new JPanel(new GridBagLayout());
 
-        subtitulo.setFont(fonteSubtitulo);
-        subtitulo.setForeground(new Color(190, 195, 195));
-        subtitulo.setAlignmentX(Component.CENTER_ALIGNMENT);
+                campos.setBackground(fundo);
 
-        painelSuperior.add(titulo);
-        painelSuperior.add(Box.createVerticalStrut(5));
-        painelSuperior.add(subtitulo);
-        painelSuperior.add(Box.createVerticalStrut(25));
+                GridBagConstraints gbc = new GridBagConstraints();
 
-        // Painel dos campos centralizados
-        JPanel campos = new JPanel(new GridBagLayout());
+                gbc.insets = new Insets(5, 8, 5, 8);
+                gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        campos.setBackground(fundo);
+                campoTitulo = new JTextField();
+                campoMatricula = new JTextField();
 
-        GridBagConstraints gbc = new GridBagConstraints();
+                campoTitulo.setPreferredSize(
+                                new Dimension(300, 34));
 
-        gbc.insets = new Insets(5, 8, 5, 8);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
+                campoMatricula.setPreferredSize(
+                                new Dimension(300, 34));
 
-        campoTitulo = new JTextField();
-        campoMatricula = new JTextField();
+                JLabel rotuloTitulo = new JLabel("Título do livro:");
+                JLabel rotuloMatricula = new JLabel("Matrícula do leitor:");
 
-        campoTitulo.setPreferredSize(
-                new Dimension(300, 34));
+                JLabel[] rotulos = {
+                                rotuloTitulo,
+                                rotuloMatricula
+                };
 
-        campoMatricula.setPreferredSize(
-                new Dimension(300, 34));
+                for (JLabel rotulo : rotulos) {
 
-        JLabel rotuloTitulo = new JLabel("Título do livro:");
-        JLabel rotuloMatricula = new JLabel("Matrícula do leitor:");
+                        rotulo.setFont(fonteNegrito);
+                        rotulo.setForeground(branco);
+                        rotulo.setHorizontalAlignment(SwingConstants.CENTER);
+                }
 
-        JLabel[] rotulos = {
-                rotuloTitulo,
-                rotuloMatricula
-        };
+                // Personalização dos campos
+                JTextField[] camposTexto = {
+                                campoTitulo,
+                                campoMatricula
+                };
 
-        for (JLabel rotulo : rotulos) {
+                for (JTextField campo : camposTexto) {
 
-            rotulo.setFont(fonteNegrito);
-            rotulo.setForeground(branco);
+                        campo.setFont(fontePadrao);
+                        campo.setBackground(corCampo);
+                        campo.setForeground(branco);
+                        campo.setCaretColor(branco);
+                        campo.setHorizontalAlignment(JTextField.CENTER);
+
+                        campo.setBorder(
+                                        BorderFactory.createCompoundBorder(
+                                                        BorderFactory.createLineBorder(
+                                                                        new Color(0, 130, 50), 1),
+                                                        BorderFactory.createEmptyBorder(
+                                                                        5, 7, 5, 7)));
+                }
+
+                // Primeira linha
+                gbc.gridx = 0;
+                gbc.gridy = 0;
+                gbc.anchor = GridBagConstraints.EAST;
+
+                campos.add(rotuloTitulo, gbc);
+
+                gbc.gridx = 1;
+                gbc.anchor = GridBagConstraints.WEST;
+
+                campos.add(campoTitulo, gbc);
+
+                // Segunda linha
+                gbc.gridx = 0;
+                gbc.gridy = 1;
+                gbc.anchor = GridBagConstraints.EAST;
+
+                campos.add(rotuloMatricula, gbc);
+
+                gbc.gridx = 1;
+                gbc.anchor = GridBagConstraints.WEST;
+
+                campos.add(campoMatricula, gbc);
+
+                campos.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+                painelSuperior.add(campos);
+
+                add(painelSuperior, BorderLayout.NORTH);
+
+                // Área do acervo
+                areaAcervo = new JTextArea();
+
+                areaAcervo.setEditable(false);
+                areaAcervo.setLineWrap(true);
+                areaAcervo.setWrapStyleWord(true);
+
+                areaAcervo.setFont(fontePadrao);
+                areaAcervo.setBackground(grafite);
+                areaAcervo.setForeground(branco);
+                areaAcervo.setCaretColor(branco);
+
+                areaAcervo.setBorder(
+                                BorderFactory.createEmptyBorder(
+                                                10, 10, 10, 10));
+
+                JScrollPane scroll = new JScrollPane(areaAcervo);
+
+                scroll.setBorder(
+                                BorderFactory.createLineBorder(
+                                                new Color(160, 170, 165)));
+
+                scroll.getViewport().setBackground(grafite);
+
+                add(scroll, BorderLayout.CENTER);
+
+                // Painel dos botões
+                JPanel botoes = new JPanel(
+                                new FlowLayout(FlowLayout.CENTER, 12, 12));
+
+                botoes.setBackground(fundo);
+
+                botoes.setBorder(
+                                BorderFactory.createEmptyBorder(0, 10, 5, 10));
+
+                JButton botaoEmprestar = new JButton("Emprestar");
+                JButton botaoDevolver = new JButton("Devolver");
+                JButton botaoAtualizar = new JButton("Atualizar acervo");
+
+                // Personalização dos botões
+                JButton[] listaBotoes = {
+                                botaoEmprestar,
+                                botaoDevolver,
+                                botaoAtualizar
+                };
+
+                for (JButton botao : listaBotoes) {
+
+                        botao.setFont(fonteNegrito);
+                        botao.setBackground(verde);
+                        botao.setForeground(branco);
+
+                        botao.setFocusPainted(false);
+                        botao.setOpaque(true);
+                        botao.setContentAreaFilled(true);
+
+                        botao.setBorder(
+                                        BorderFactory.createCompoundBorder(
+                                                        BorderFactory.createLineBorder(
+                                                                        new Color(0, 90, 35)),
+                                                        BorderFactory.createEmptyBorder(
+                                                                        7, 15, 7, 15)));
+
+                        botao.setCursor(
+                                        new Cursor(Cursor.HAND_CURSOR));
+
+                        botao.setPreferredSize(new Dimension(170, 38));
+                }
+
+                botoes.add(botaoEmprestar);
+                botoes.add(botaoDevolver);
+                botoes.add(botaoAtualizar);
+
+                add(botoes, BorderLayout.SOUTH);
+
+                // Eventos dos botões
+                botaoEmprestar.addActionListener(e -> emprestar());
+                botaoDevolver.addActionListener(e -> devolver());
+                botaoAtualizar.addActionListener(e -> carregarAcervoDoBanco());
+
+                carregarAcervoDoBanco();
         }
 
-        // Personalização dos campos
-        JTextField[] camposTexto = {
-                campoTitulo,
-                campoMatricula
-        };
+        private void carregarAcervoDoBanco() {
 
-        for (JTextField campo : camposTexto) {
+                try {
 
-            campo.setFont(fontePadrao);
-            campo.setBackground(corCampo);
-            campo.setForeground(branco);
-            campo.setCaretColor(branco);
+                        biblioteca.carregarLivrosDoBanco();
 
-            campo.setBorder(
-                    BorderFactory.createCompoundBorder(
-                            BorderFactory.createLineBorder(
-                                    new Color(0, 130, 50), 1),
-                            BorderFactory.createEmptyBorder(
-                                    5, 7, 5, 7)));
+                        atualizarAcervo();
+
+                } catch (PersistenciaException e) {
+
+                        areaAcervo.setText(
+                                        "Não foi possível carregar os livros do banco de dados.");
+
+                        System.err.println(e.getMessage());
+                        e.printStackTrace();
+
+                        JOptionPane.showMessageDialog(
+                                        this,
+                                        "Não foi possível carregar os livros. " +
+                                                        "Verifique a conexão com o MariaDB.",
+                                        "Erro de conexão",
+                                        JOptionPane.ERROR_MESSAGE);
+                }
         }
 
-        // Primeira linha
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.anchor = GridBagConstraints.EAST;
+        private void atualizarAcervo() {
 
-        campos.add(rotuloTitulo, gbc);
+                areaAcervo.setText(
+                                biblioteca.obterAcervoComoTexto());
 
-        gbc.gridx = 1;
-        gbc.anchor = GridBagConstraints.WEST;
-
-        campos.add(campoTitulo, gbc);
-
-        // Segunda linha
-        gbc.gridx = 0;
-        gbc.gridy = 1;
-        gbc.anchor = GridBagConstraints.EAST;
-
-        campos.add(rotuloMatricula, gbc);
-
-        gbc.gridx = 1;
-        gbc.anchor = GridBagConstraints.WEST;
-
-        campos.add(campoMatricula, gbc);
-
-        campos.setAlignmentX(Component.CENTER_ALIGNMENT);
-
-        painelSuperior.add(campos);
-
-        add(painelSuperior, BorderLayout.NORTH);
-
-        // Área do acervo
-        areaAcervo = new JTextArea();
-
-        areaAcervo.setEditable(false);
-        areaAcervo.setLineWrap(true);
-        areaAcervo.setWrapStyleWord(true);
-
-        areaAcervo.setFont(fontePadrao);
-        areaAcervo.setBackground(grafite);
-        areaAcervo.setForeground(branco);
-        areaAcervo.setCaretColor(branco);
-
-        areaAcervo.setBorder(
-                BorderFactory.createEmptyBorder(
-                        10, 10, 10, 10));
-
-        JScrollPane scroll = new JScrollPane(areaAcervo);
-
-        scroll.setBorder(
-                BorderFactory.createLineBorder(
-                        new Color(160, 170, 165)));
-
-        scroll.getViewport().setBackground(grafite);
-
-        add(scroll, BorderLayout.CENTER);
-
-        // Painel dos botões
-        JPanel botoes = new JPanel(
-                new FlowLayout(FlowLayout.CENTER, 12, 12));
-
-        botoes.setBackground(fundo);
-
-        botoes.setBorder(
-                BorderFactory.createEmptyBorder(0, 10, 5, 10));
-
-        JButton botaoEmprestar = new JButton("Emprestar");
-        JButton botaoDevolver = new JButton("Devolver");
-        JButton botaoAtualizar = new JButton("Atualizar acervo");
-
-        // Personalização dos botões
-        JButton[] listaBotoes = {
-                botaoEmprestar,
-                botaoDevolver,
-                botaoAtualizar
-        };
-
-        for (JButton botao : listaBotoes) {
-
-            botao.setFont(fonteNegrito);
-            botao.setBackground(verde);
-            botao.setForeground(branco);
-
-            botao.setFocusPainted(false);
-            botao.setOpaque(true);
-            botao.setContentAreaFilled(true);
-
-            botao.setBorder(
-                    BorderFactory.createCompoundBorder(
-                            BorderFactory.createLineBorder(
-                                    new Color(0, 90, 35)),
-                            BorderFactory.createEmptyBorder(
-                                    7, 15, 7, 15)));
-
-            botao.setCursor(
-                    new Cursor(Cursor.HAND_CURSOR));
+                areaAcervo.setCaretPosition(0);
         }
 
-        botoes.add(botaoEmprestar);
-        botoes.add(botaoDevolver);
-        botoes.add(botaoAtualizar);
+        private void emprestar() {
 
-        add(botoes, BorderLayout.SOUTH);
+                String titulo = campoTitulo.getText().trim();
+                String matricula = campoMatricula.getText().trim();
 
-        // Eventos dos botões
-        botaoEmprestar.addActionListener(e -> emprestar());
-        botaoDevolver.addActionListener(e -> devolver());
-        botaoAtualizar.addActionListener(e -> atualizarAcervo());
+                if (titulo.isEmpty() || matricula.isEmpty()) {
 
-        atualizarAcervo();
-    }
+                        JOptionPane.showMessageDialog(
+                                        this,
+                                        "Preencha o título e a matrícula.");
 
-    private void atualizarAcervo() {
+                        return;
+                }
 
-        areaAcervo.setText(
-                biblioteca.obterAcervoComoTexto());
+                boolean resultado = biblioteca.emprestar(titulo, matricula);
 
-        areaAcervo.setCaretPosition(0);
-    }
+                atualizarAcervo();
 
-    private void emprestar() {
+                if (resultado) {
 
-        String titulo = campoTitulo.getText().trim();
-        String matricula = campoMatricula.getText().trim();
+                        JOptionPane.showMessageDialog(
+                                        this,
+                                        "Empréstimo realizado.");
 
-        if (titulo.isEmpty() || matricula.isEmpty()) {
+                } else {
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Preencha o título e a matrícula.");
-
-            return;
+                        JOptionPane.showMessageDialog(
+                                        this,
+                                        "Empréstimo recusado. Confira o título, a matrícula, "
+                                                        + "a disponibilidade e o limite do leitor.");
+                }
         }
 
-        boolean resultado = biblioteca.emprestar(titulo, matricula);
+        private void devolver() {
 
-        atualizarAcervo();
+                String titulo = campoTitulo.getText().trim();
 
-        if (resultado) {
+                if (titulo.isEmpty()) {
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Empréstimo realizado.");
+                        JOptionPane.showMessageDialog(
+                                        this,
+                                        "Preencha o título do livro.");
 
-        } else {
+                        return;
+                }
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Empréstimo recusado. Confira o título, a matrícula, "
-                            + "a disponibilidade e o limite do leitor.");
+                boolean resultado = biblioteca.devolver(titulo);
+
+                atualizarAcervo();
+
+                if (resultado) {
+
+                        JOptionPane.showMessageDialog(
+                                        this,
+                                        "Devolução registrada.");
+
+                } else {
+
+                        JOptionPane.showMessageDialog(
+                                        this,
+                                        "Nenhum empréstimo ativo encontrado para esse título.");
+                }
         }
-    }
 
-    private void devolver() {
+        public boolean atualizarFotoUsuario(
+                        int id, String caminho) {
 
-        String titulo = campoTitulo.getText().trim();
+                String sql = "UPDATE usuarios SET foto = ? WHERE id = ?";
 
-        if (titulo.isEmpty()) {
+                try (
+                                Connection conexao = Conexao.conectar();
+                                PreparedStatement comando = conexao.prepareStatement(sql)) {
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Preencha o título do livro.");
+                        comando.setString(1, caminho);
+                        comando.setInt(2, id);
 
-            return;
+                        return comando.executeUpdate() > 0;
+
+                } catch (SQLException e) {
+
+                        System.out.println(e.getMessage());
+                        return false;
+                }
         }
 
-        boolean resultado = biblioteca.devolver(titulo);
+        public static void main(String[] args) {
 
-        atualizarAcervo();
+                Biblioteca biblioteca = new Biblioteca();
 
-        if (resultado) {
+                biblioteca.cadastrarLeitor(
+                                new Leitor("Pedro Alves", "2026010", 1));
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Devolução registrada.");
+                biblioteca.cadastrarLeitor(
+                                new Leitor("Ana Lima", "2026011", 2));
 
-        } else {
+                SwingUtilities.invokeLater(() -> {
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Nenhum empréstimo ativo encontrado para esse título.");
+                        TelaBiblioteca tela = new TelaBiblioteca(biblioteca);
+                        tela.setVisible(true);
+
+                });
         }
-    }
-
-    public boolean atualizarFotoUsuario(
-            int id, String caminho) {
-
-        String sql = "UPDATE usuarios SET foto = ? WHERE id = ?";
-
-        try (
-                Connection conexao = Conexao.conectar();
-                PreparedStatement comando = conexao.prepareStatement(sql)) {
-
-            comando.setString(1, caminho);
-            comando.setInt(2, id);
-
-            return comando.executeUpdate() > 0;
-
-        } catch (SQLException e) {
-
-            System.out.println(e.getMessage());
-            return false;
-        }
-    }
-
-    public static void main(String[] args) {
-
-        Biblioteca biblioteca = new Biblioteca();
-
-        biblioteca.cadastrarLivro(
-                new Livro("Dom Casmurro", "Machado de Assis", 1899));
-
-        biblioteca.cadastrarLivro(
-                new Livro("Capitaes da Areia", "Jorge Amado", 1937));
-
-        biblioteca.cadastrarLeitor(
-                new Leitor("Pedro Alves", "2026010", 1));
-
-        biblioteca.cadastrarLeitor(
-                new Leitor("Ana Lima", "2026011", 2));
-
-        SwingUtilities.invokeLater(() -> {
-
-            TelaBiblioteca tela = new TelaBiblioteca(biblioteca);
-            tela.setVisible(true);
-
-        });
-    }
 }

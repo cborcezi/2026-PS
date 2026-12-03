@@ -1,14 +1,27 @@
+
 import java.util.ArrayList;
 
 public class Biblioteca {
     private ArrayList<Livro> livros;
     private ArrayList<Leitor> leitores;
     private ArrayList<Emprestimo> emprestimos;
+    private LivroDAO livroDAO;
 
     public Biblioteca() {
         this.livros = new ArrayList<Livro>();
         this.leitores = new ArrayList<Leitor>();
         this.emprestimos = new ArrayList<Emprestimo>();
+        this.livroDAO = new LivroDAO();
+    }
+
+    public void carregarLivrosDoBanco() {
+        livros.clear();
+
+        livros.addAll(livroDAO.listarLivros());
+
+        for (Livro livro : livros) {
+            livro.devolver();
+        }
     }
 
     public void cadastrarLivro(Livro livro) {

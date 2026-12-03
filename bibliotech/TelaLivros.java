@@ -280,8 +280,27 @@ public class TelaLivros extends JFrame {
                 controles.add(mostrarTodos);
                 controles.add(botaoConsultar);
                 controles.add(botaoCapa);
-                JButton botaoNovo =
-                        new JButton("Novo livro");
+
+                JButton botaoNovo = new JButton("Novo livro");
+
+                // Estilização do botão Novo livro
+                botaoNovo.setFont(fonteNegrito);
+                botaoNovo.setBackground(verde);
+                botaoNovo.setForeground(branco);
+                botaoNovo.setFocusPainted(false);
+                botaoNovo.setOpaque(true);
+                botaoNovo.setContentAreaFilled(true);
+
+                botaoNovo.setBorder(
+                                BorderFactory.createCompoundBorder(
+                                                BorderFactory.createLineBorder(
+                                                                new Color(0, 90, 35)),
+                                                BorderFactory.createEmptyBorder(
+                                                                7, 12, 7, 12)));
+
+                botaoNovo.setCursor(
+                                new Cursor(Cursor.HAND_CURSOR));
+
                 controles.add(botaoNovo);
 
                 painelSuperior.add(controles_busca);
@@ -330,10 +349,9 @@ public class TelaLivros extends JFrame {
 
                 botaoCapa.addActionListener(
                                 e -> selecionarCapa());
-                
+
                 botaoNovo.addActionListener(
-                        e -> novoLivro()
-                );
+                                e -> novoLivro());
 
                 campoTitulo.addActionListener(
                                 e -> buscarPorTitulo());
@@ -424,15 +442,13 @@ public class TelaLivros extends JFrame {
                         livro = dao.buscarLivroPorId(id);
                 } catch (PersistenciaException e) {
                         status.setText(
-                                "Erro ao consultar o banco."
-                        );
+                                        "Erro ao consultar o banco.");
                         JOptionPane.showMessageDialog(
-                                this,
-                                "Não foi possível buscar o livro. " +
-                                "Verifique a conexão com o MariaDB.", 
-                                "Erro de conexão",
-                                JOptionPane.ERROR_MESSAGE
-                        );
+                                        this,
+                                        "Não foi possível buscar o livro. " +
+                                                        "Verifique a conexão com o MariaDB.",
+                                        "Erro de conexão",
+                                        JOptionPane.ERROR_MESSAGE);
                         return;
                 }
 

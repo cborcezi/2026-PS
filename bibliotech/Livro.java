@@ -1,3 +1,4 @@
+
 /*
 * Disciplina: 2026-PS
 * Projeto   : bibliotech
@@ -24,6 +25,7 @@ public class Livro {
         this.titulo = titulo;
         this.autor = autor;
         this.ano = ano;
+        this.disponivel = true;
     }
 
     public Livro(int id, String titulo,
